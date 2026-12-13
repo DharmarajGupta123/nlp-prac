@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NLP Practical — All 8 Experiments</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.55; color: #1a1a1a; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h2 { font-size: 21px; margin-top: 40px; border-bottom: 2px solid #eee; padding-bottom: 6px; }
+  a { color: #0969da; }
+  nav ul { list-style: none; padding: 0; }
+  nav li { margin: 6px 0; }
+  .codebox { border: 1px solid #ddd; border-radius: 8px; overflow: hidden; margin: 12px 0; }
+  .codehead { display: flex; justify-content: space-between; align-items: center; background: #f6f8fa; padding: 8px 12px; font-size: 13px; font-family: ui-monospace, monospace; }
+  .codehead button { cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 4px 10px; }
+  pre { margin: 0; overflow-x: auto; background: #0d1117; }
+  pre code { display: block; padding: 14px; color: #e6edf3; font-size: 13px; line-height: 1.5; }
+  .note { background: #fff8e1; border: 1px solid #f0d48a; border-radius: 8px; padding: 12px 14px; }
+  footer { margin-top: 48px; color: #666; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>NLP Practical — All 8 Experiments</h1>
+<p>All codes from the NLP Final Exam Guide, experiment-wise. Open any experiment below, or copy the code straight from the page.</p>
+<p class="note">Full code files are also on GitHub: <a href="https://github.com/DharmarajGupta123/nlp-prac">github.com/DharmarajGupta123/nlp-prac</a></p>
+<nav><ul><li><a href="#exp-01">Exp 01 — Text Preprocessing</a></li><li><a href="#exp-02">Exp 02 — N-gram Language Model</a></li><li><a href="#exp-03">Exp 03 — POS Tagging and NER</a></li><li><a href="#exp-04">Exp 04 — Naive Bayes Classification</a></li><li><a href="#exp-05">Exp 05 — Dictionary-based Sentiment</a></li><li><a href="#exp-06">Exp 06 — Word2Vec Embeddings</a></li><li><a href="#exp-07">Exp 07 — Transformer Models</a></li><li><a href="#exp-08">Exp 08 — LSTM Next-Word Prediction</a></li><li><a href="#wordnet">WordNet Quick Reference</a></li></ul></nav>
+<section id="exp-01"><h2>Experiment 01 — Text Preprocessing</h2><p>Tokenize, remove stopwords, stem with Porter Stemmer and lemmatize with WordNet.</p><div class="codebox"><div class="codehead"><span>experiment-01-text-preprocessing.py</span><button onclick="copyCode('code-01', this)">Copy</button></div><pre><code id="code-01">&quot;&quot;&quot;
+Experiment 01 — Text Preprocessing
+-----------------------------------
+Tokenize, remove stopwords, stem by suffix rules and
+lemmatize with WordNet.
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf
+Run:  python experiment-01-text-preprocessing.py
+Needs: nltk (with the `wordnet` corpus downloaded)
+&quot;&quot;&quot;
+
+import re
+
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+
+text = &quot;The students are studying and learning.&quot;
+
+# --- Tokenization ---
+tokens = re.findall(r&quot;\b\w+\b&quot;, text.lower())
+print(&quot;Tokens:&quot;, tokens)
+print(&quot;Sentences:&quot;, [s.strip() for s in text.split(&quot;.&quot;) if s.strip()])
+
+# --- Stopword removal ---
+stopwords = {&quot;the&quot;, &quot;are&quot;, &quot;and&quot;, &quot;is&quot;, &quot;a&quot;}
+words = [w for w in tokens if w not in stopwords]
+print(&quot;Filtered:&quot;, words)
+
+# --- Stemming (Porter Stemmer) ---
+ps = PorterStemmer()
+print(&quot;Stemming:&quot;, [ps.stem(w) for w in words])
+
+# --- Lemmatization (WordNet) ---
+lm = WordNetLemmatizer()
+print(&quot;Lemmatization:&quot;, [lm.lemmatize(w) for w in words])
+print(&quot;Verb lemma:&quot;, lm.lemmatize(&quot;studying&quot;, pos=&quot;v&quot;))
+
+# Expected result:
+#   Filtered: [&#x27;students&#x27;, &#x27;studying&#x27;, &#x27;learning&#x27;]
+#   Verb lemma: study
+
+
+# --- Hindi example ---
+# Dictionary-based root lookup / lemmatization.
+# This is a small demonstration, not a full Hindi stemmer.
+hindi_text = &quot;मेरा भाई और मेरी बहन स्कूल जाते हैं&quot;
+hindi_roots = {
+    &quot;मेरा&quot;: &quot;मेरा&quot;,
+    &quot;मेरी&quot;: &quot;मेरा&quot;,
+    &quot;भाई&quot;: &quot;भाई&quot;,
+    &quot;बहन&quot;: &quot;बहन&quot;,
+    &quot;स्कूल&quot;: &quot;स्कूल&quot;,
+    &quot;जाते&quot;: &quot;जाना&quot;,
+    &quot;हैं&quot;: &quot;है&quot;,
+    &quot;और&quot;: &quot;और&quot;,
+}
+hindi_words = hindi_text.split()
+print(&quot;Hindi words:&quot;, hindi_words)
+print(&quot;Hindi roots:&quot;, [hindi_roots.get(w, w) for w in hindi_words])
+</code></pre></div></section><section id="exp-02"><h2>Experiment 02 — N-gram Language Model</h2><p>Count unigrams, bigrams and trigrams. MLE = count(context + word) / count(context).</p><div class="codebox"><div class="codehead"><span>experiment-02-ngram-language-model.py</span><button onclick="copyCode('code-02', this)">Copy</button></div><pre><code id="code-02">&quot;&quot;&quot;
+Experiment 02 — N-gram Language Model
+--------------------------------------
+Count sequences of N words.
+MLE = count(context + word) / count(context)
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf
+Run:  python experiment-02-ngram-language-model.py
+Needs: (main code) only the standard library.
+       (NLTK alternative) nltk
+&quot;&quot;&quot;
+
+from collections import Counter
+
+text = &quot;I love NLP I love Python I love NLP&quot;
+words = text.lower().split()
+
+unigram = Counter(words)
+bigram = Counter(zip(words, words[1:]))
+trigram = Counter(zip(words, words[1:], words[2:]))
+
+print(&quot;Unigram:&quot;, unigram)
+print(&quot;Bigram:&quot;, bigram)
+print(&quot;Trigram:&quot;, trigram)
+
+# Predict the next word after the context (&quot;i&quot;, &quot;love&quot;)
+context = (&quot;i&quot;, &quot;love&quot;)
+prediction = {g[2]: n for g, n in trigram.items() if g[:2] == context}
+if prediction:
+    print(&quot;Next word:&quot;, max(prediction, key=prediction.get))
+    for word, count in prediction.items():
+        print(word, count / sum(prediction.values()))
+
+# Expected result: nlp: 2/3; python: 1/3
+
+
+# --- NLTK MLE alternative (no tokenizer download) ---
+# from nltk.lm import MLE
+# from nltk.lm.preprocessing import padded_everygram_pipeline
+#
+# sentences = [s.split() for s in [&quot;i love nlp&quot;, &quot;i love python&quot;, &quot;i love nlp&quot;]]
+# train, vocab = padded_everygram_pipeline(3, sentences)
+# m = MLE(3)
+# m.fit(train, vocab)
+# print(m.score(&quot;nlp&quot;, [&quot;i&quot;, &quot;love&quot;]))
+
+
+# --- Hindi example ---
+hindi_sentences = [&quot;मुझे चाय पसंद है&quot;, &quot;मुझे चाय पसंद है&quot;, &quot;मुझे किताब पसंद है&quot;]
+hindi_counts = Counter()
+for s in hindi_sentences:
+    hindi_words = s.split()
+    for w in zip(hindi_words, hindi_words[1:]):
+        hindi_counts[w] += 1
+print(&quot;Hindi bigrams:&quot;, hindi_counts)
+</code></pre></div></section><section id="exp-03"><h2>Experiment 03 — POS Tagging and NER</h2><p>POS labels grammar; NER labels named entities. Dictionary version + spaCy alternative.</p><div class="codebox"><div class="codehead"><span>experiment-03-pos-tagging-ner.py</span><button onclick="copyCode('code-03', this)">Copy</button></div><pre><code id="code-03">&quot;&quot;&quot;
+Experiment 03 — POS Tagging and NER
+-------------------------------------
+POS labels grammar; NER labels named entities.
+Dictionary lookup is limited to known words.
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf
+Run:  python experiment-03-pos-tagging-ner.py
+Needs: (main code) only the standard library.
+       (spaCy alternative) spacy + en_core_web_sm
+&quot;&quot;&quot;
+
+text = &quot;Rahul works at Google in Mumbai&quot;
+
+# --- Dictionary-based POS tagging ---
+pos_dict = {
+    &quot;Rahul&quot;: &quot;PROPN&quot;,
+    &quot;works&quot;: &quot;VERB&quot;,
+    &quot;at&quot;: &quot;ADP&quot;,
+    &quot;Google&quot;: &quot;PROPN&quot;,
+    &quot;in&quot;: &quot;ADP&quot;,
+    &quot;Mumbai&quot;: &quot;PROPN&quot;,
+}
+
+# --- Dictionary-based NER ---
+ner_dict = {
+    &quot;Rahul&quot;: &quot;PERSON&quot;,
+    &quot;Google&quot;: &quot;ORG&quot;,
+    &quot;Mumbai&quot;: &quot;GPE&quot;,
+}
+
+for word in text.split():
+    print(word, pos_dict.get(word, &quot;UNKNOWN&quot;))
+
+for word in text.split():
+    if word in ner_dict:
+        print(word, ner_dict[word])
+
+# Expected result: Rahul PERSON; Google ORG; Mumbai GPE
+
+
+# --- Alternative implementation (spaCy) ---
+# import spacy
+#
+# nlp = spacy.load(&quot;en_core_web_sm&quot;)
+# doc = nlp(&quot;Rahul works at Google in Mumbai&quot;)
+# for token in doc:
+#     print(token.text, token.pos_)
+# for ent in doc.ents:
+#     print(ent.text, ent.label_)
+
+
+# --- Hindi example ---
+hindi_text = &quot;राहुल मुंबई जाता है&quot;
+hindi_pos = {&quot;राहुल&quot;: &quot;PROPN&quot;, &quot;मुंबई&quot;: &quot;PROPN&quot;, &quot;जाता&quot;: &quot;VERB&quot;, &quot;है&quot;: &quot;AUX&quot;}
+hindi_ner = {&quot;राहुल&quot;: &quot;PERSON&quot;, &quot;मुंबई&quot;: &quot;GPE&quot;}
+for word in hindi_text.split():
+    print(word, hindi_pos.get(word, &quot;UNKNOWN&quot;))
+for word in hindi_text.split():
+    if word in hindi_ner:
+        print(word, hindi_ner[word])
+</code></pre></div></section><section id="exp-04"><h2>Experiment 04 — Naive Bayes Classification</h2><p>TF-IDF features + Multinomial Naive Bayes. Spam / Ham classification.</p><div class="codebox"><div class="codehead"><span>experiment-04-naive-bayes-classification.py</span><button onclick="copyCode('code-04', this)">Copy</button></div><pre><code id="code-04">&quot;&quot;&quot;
+Experiment 04 — Naive Bayes Classification
+-------------------------------------------
+TF-IDF converts text into features; Naive Bayes chooses
+the highest posterior class. Fit only on training data.
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf
+Run:  python experiment-04-naive-bayes-classification.py
+Needs: scikit-learn
+&quot;&quot;&quot;
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.naive_bayes import MultinomialNB
+
+texts = [
+    &quot;Win free money&quot;,
+    &quot;Claim your free prize&quot;,
+    &quot;Congratulations you won cash&quot;,
+    &quot;Get free rewards&quot;,
+    &quot;Attend college today&quot;,
+    &quot;Complete your assignment&quot;,
+    &quot;Meeting tomorrow morning&quot;,
+    &quot;Submit your practical file&quot;,
+]
+labels = [&quot;Spam&quot;] * 4 + [&quot;Ham&quot;] * 4
+
+vectorizer = TfidfVectorizer()
+X = vectorizer.fit_transform(texts)
+
+model = MultinomialNB()
+model.fit(X, labels)
+
+test = [&quot;Win free cash&quot;, &quot;Complete college assignment&quot;]
+actual = [&quot;Spam&quot;, &quot;Ham&quot;]
+predictions = model.predict(vectorizer.transform(test))
+
+print(&quot;Predictions:&quot;, predictions)
+print(&quot;Accuracy:&quot;, accuracy_score(actual, predictions))
+print(classification_report(actual, predictions, zero_division=0))
+print(confusion_matrix(actual, predictions))
+
+# Expected result: Spam, Ham.
+# The tiny test set is illustrative only.
+# Never fit TF-IDF again on test text.
+
+
+# --- Hindi example ---
+# Same idea, with Hindi texts and Education / Food labels.
+# str.split is used as the tokenizer so Hindi words are kept whole.
+hindi_texts = [
+    &quot;मुझे गणित पसंद है&quot;,
+    &quot;मुझे विज्ञान पसंद है&quot;,
+    &quot;मुझे चाय पसंद है&quot;,
+    &quot;मुझे भोजन पसंद है&quot;,
+]
+hindi_labels = [&quot;Education&quot;, &quot;Education&quot;, &quot;Food&quot;, &quot;Food&quot;]
+
+hindi_vectorizer = TfidfVectorizer(tokenizer=str.split, token_pattern=None)
+hindi_X = hindi_vectorizer.fit_transform(hindi_texts)
+hindi_model = MultinomialNB()
+hindi_model.fit(hindi_X, hindi_labels)
+print(hindi_model.predict(hindi_vectorizer.transform([&quot;मुझे चाय पसंद है&quot;])))
+</code></pre></div></section><section id="exp-05"><h2>Experiment 05 — Dictionary-based Sentiment</h2><p>Sum lexical polarity scores. Positive, negative and neutral. + SentiWordNet / VADER.</p><div class="codebox"><div class="codehead"><span>experiment-05-dictionary-based-sentiment.py</span><button onclick="copyCode('code-05', this)">Copy</button></div><pre><code id="code-05">&quot;&quot;&quot;
+Experiment 05 — Dictionary-based Sentiment
+--------------------------------------------
+Sum lexical polarity scores; positive, negative and zero
+indicate three classes. Negation requires extra rules.
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf
+Run:  python experiment-05-dictionary-based-sentiment.py
+Needs: (main code) only the standard library.
+       (SentiWordNet / VADER alternatives) nltk
+&quot;&quot;&quot;
+
+positive = {&quot;good&quot;: 1, &quot;happy&quot;: 1, &quot;excellent&quot;: 2, &quot;love&quot;: 2}
+negative = {&quot;bad&quot;: -1, &quot;sad&quot;: -1, &quot;terrible&quot;: -2, &quot;hate&quot;: -2}
+dictionary = {**positive, **negative}
+
+sentences = [
+    &quot;The movie was excellent&quot;,
+    &quot;I hate this movie&quot;,
+    &quot;The movie starts today&quot;,
+]
+
+for text in sentences:
+    score = sum(dictionary.get(word, 0) for word in text.lower().split())
+    if score &gt; 0:
+        sentiment = &quot;Positive&quot;
+    elif score &lt; 0:
+        sentiment = &quot;Negative&quot;
+    else:
+        sentiment = &quot;Neutral&quot;
+    print(text, &quot;:&quot;, sentiment, score)
+
+# Expected result: Positive +2; Negative -2; Neutral 0.
+
+
+# --- Alternative implementation (SentiWordNet) ---
+# from nltk.corpus import sentiwordnet as swn
+#
+# text = &quot;This movie is excellent&quot;
+# score = 0
+# for word in text.lower().split():
+#     synsets = list(swn.senti_synsets(word))
+#     if synsets:
+#         s = synsets[0]
+#         score += s.pos_score() - s.neg_score()
+# print(&quot;Score:&quot;, score)
+# print(&quot;Positive&quot; if score &gt; 0 else &quot;Negative&quot; if score &lt; 0 else &quot;Neutral&quot;)
+
+
+# --- VADER alternative (only if the lexicon is installed) ---
+# from nltk.sentiment import SentimentIntensityAnalyzer
+#
+# sia = SentimentIntensityAnalyzer()
+# print(sia.polarity_scores(&quot;I love this movie&quot;))
+
+
+# --- Hindi example ---
+hindi_lexicon = {&quot;अच्छा&quot;: 1, &quot;खुश&quot;: 1, &quot;बढ़िया&quot;: 1, &quot;बुरा&quot;: -1, &quot;दुखी&quot;: -1, &quot;खराब&quot;: -1}
+hindi_sentences = [
+    &quot;आज का दिन अच्छा है&quot;,
+    &quot;मुझे यह बुरा लगा&quot;,
+    &quot;आज का दिन है&quot;,
+]
+for text in hindi_sentences:
+    score = sum(hindi_lexicon.get(word, 0) for word in text.split())
+    if score &gt; 0:
+        sentiment = &quot;Positive&quot;
+    elif score &lt; 0:
+        sentiment = &quot;Negative&quot;
+    else:
+        sentiment = &quot;Neutral&quot;
+    print(text, &quot;:&quot;, sentiment, score)
+</code></pre></div></section><section id="exp-06"><h2>Experiment 06 — Word2Vec Embeddings</h2><p>Skip-gram Word2Vec. Cosine similarity compares vectors. + WordNet alternative.</p><div class="codebox"><div class="codehead"><span>experiment-06-word2vec-embeddings.py</span><button onclick="copyCode('code-06', this)">Copy</button></div><pre><code id="code-06">&quot;&quot;&quot;
+Experiment 06 — Word2Vec Embeddings
+-------------------------------------
+CBOW predicts target from context; Skip-gram predicts
+context from target. Cosine similarity compares vectors.
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf
+Run:  python experiment-06-word2vec-embeddings.py
+Needs: gensim (main code), nltk (WordNet alternative)
+&quot;&quot;&quot;
+
+from gensim.models import Word2Vec
+
+sentences = [
+    &quot;king queen palace&quot;,
+    &quot;queen woman royal&quot;,
+    &quot;dog puppy animal&quot;,
+    &quot;king man royal&quot;,
+    &quot;dog cat animal&quot;,
+    &quot;cat kitten animal&quot;,
+]
+corpus = [s.split() for s in sentences]
+
+# sg=1 selects Skip-gram (sg=0 would select CBOW)
+model = Word2Vec(
+    corpus, vector_size=10, window=2, min_count=1, sg=1, workers=1, seed=42, epochs=100
+)
+
+print(model.wv[&quot;king&quot;])
+print(model.wv.most_similar(&quot;king&quot;, topn=3))
+print(model.wv.similarity(&quot;king&quot;, &quot;queen&quot;))
+
+# Expected result: a 10-dimensional vector.
+# Similarity values vary and are not reliable on tiny data.
+# KeyError means the word is not in the vocabulary.
+# WordNet is not an embedding model.
+
+
+# --- Alternative implementation (WordNet similarity) ---
+# from nltk.corpus import wordnet as wn
+#
+# word1 = wn.synset(&quot;dog.n.01&quot;)
+# word2 = wn.synset(&quot;cat.n.01&quot;)
+# print(word1.definition())
+# print(word2.definition())
+# print(&quot;Similarity:&quot;, word1.wup_similarity(word2))
+# for syn in wn.synsets(&quot;happy&quot;):
+#     for lemma in syn.lemmas():
+#         print(lemma.name())
+
+
+# --- Hindi example ---
+hindi_texts = [&quot;कुत्ता जानवर है&quot;, &quot;बिल्ली जानवर है&quot;, &quot;कुत्ता पानी पीता है&quot;]
+hindi_corpus = [s.split() for s in hindi_texts]
+hindi_model = Word2Vec(
+    hindi_corpus, vector_size=10, window=2, min_count=1, sg=1, workers=1, seed=42, epochs=100
+)
+print(hindi_model.wv.most_similar(&quot;कुत्ता&quot;, topn=3))
+</code></pre></div></section><section id="exp-07"><h2>Experiment 07 — Transformer Models</h2><p>BERT sentiment analysis + question answering, BART summarization.</p><div class="codebox"><div class="codehead"><span>experiment-07-transformer-models.py</span><button onclick="copyCode('code-07', this)">Copy</button></div><pre><code id="code-07">&quot;&quot;&quot;
+Experiment 07 — Transformer Models
+------------------------------------
+BERT is encoder-only; BART is encoder-decoder for generation.
+Pretrained inference is not fine-tuning.
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf
+Run:  python experiment-07-transformer-models.py
+Needs: transformers (+ torch). Requires cached weights or
+       internet to download the models on first run.
+&quot;&quot;&quot;
+
+from transformers import pipeline
+
+# --- BERT sentiment analysis ---
+classifier = pipeline(
+    &quot;sentiment-analysis&quot;, model=&quot;textattack/bert-base-uncased-SST-2&quot;
+)
+for text in [&quot;I love this movie&quot;, &quot;This movie is terrible&quot;]:
+    print(text, classifier(text))
+
+# Expected result: positive / negative respectively.
+
+
+# --- BERT question answering ---
+qa = pipeline(
+    &quot;question-answering&quot;, model=&quot;deepset/bert-base-cased-squad2&quot;
+)
+context = &quot;BERT was introduced by Google in 2018.&quot;
+result = qa(question=&quot;Who introduced BERT?&quot;, context=context)
+print(&quot;Answer:&quot;, result[&quot;answer&quot;])
+
+# Expected answer: Google
+
+
+# --- BART summarization ---
+summarize = pipeline(
+    &quot;summarization&quot;, model=&quot;facebook/bart-large-cnn&quot;
+)
+text = (
+    &quot;NLP helps computers process human language. &quot;
+    &quot;It supports translation and sentiment analysis. &quot;
+    &quot;Models can also answer questions from documents.&quot;
+)
+print(summarize(text, max_length=30, min_length=8, do_sample=False))
+
+# Summarization wording varies.
+# Do not confuse BERT classification/QA with BART generation.
+# Model downloads may be blocked.
+# For Hindi, a multilingual summarization-fine-tuned checkpoint
+# is needed; base mT5 is not sufficient. No verified Hindi
+# checkpoint is supplied in the guide.
+</code></pre></div></section><section id="exp-08"><h2>Experiment 08 — LSTM Next-Word Prediction</h2><p>Prefix sequences, padding, Embedding + LSTM + softmax.</p><div class="codebox"><div class="codehead"><span>experiment-08-lstm-next-word-prediction.py</span><button onclick="copyCode('code-08', this)">Copy</button></div><pre><code id="code-08">&quot;&quot;&quot;
+Experiment 08 — LSTM Next-Word Prediction
+------------------------------------------
+Create prefix sequences, pad, separate X and y,
+train embedding + LSTM + softmax.
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf
+Run:  python experiment-08-lstm-next-word-prediction.py
+Needs: tensorflow / keras
+&quot;&quot;&quot;
+
+import numpy as np
+from tensorflow.keras.layers import Dense, Embedding, LSTM
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+from tensorflow.keras.preprocessing.text import Tokenizer
+
+text = [&quot;I love NLP&quot;, &quot;I love Python&quot;, &quot;I study NLP&quot;, &quot;I study Python&quot;]
+
+tokenizer = Tokenizer()
+tokenizer.fit_on_texts(text)
+vocab = len(tokenizer.word_index) + 1
+
+sequences = []
+for sentence in text:
+    tokens = tokenizer.texts_to_sequences([sentence])[0]
+    for i in range(1, len(tokens)):
+        sequences.append(tokens[: i + 1])
+
+sequences = pad_sequences(sequences, padding=&quot;pre&quot;)
+X = sequences[:, :-1]
+y = sequences[:, -1]
+
+model = Sequential(
+    [
+        Embedding(vocab, 10),
+        LSTM(32),
+        Dense(vocab, activation=&quot;softmax&quot;),
+    ]
+)
+model.compile(optimizer=&quot;adam&quot;, loss=&quot;sparse_categorical_crossentropy&quot;)
+model.fit(X, y, epochs=200, verbose=0)
+
+seed = &quot;I love&quot;
+tokens = tokenizer.texts_to_sequences([seed])
+tokens = pad_sequences(tokens, maxlen=X.shape[1], padding=&quot;pre&quot;)
+prediction = model.predict(tokens, verbose=0)
+index = np.argmax(prediction[0])
+print(&quot;Next word:&quot;, tokenizer.index_word.get(index))
+
+# Expected result: NLP or Python may be predicted;
+# both occur after &quot;I love&quot;.
+# Use integer labels with sparse categorical crossentropy;
+# training accuracy on tiny data is not generalization.
+
+
+# --- Hindi adaptation ---
+# Replace the English text list above with:
+#   text = [&quot;मुझे चाय पसंद है&quot;, &quot;मुझे किताब पसंद है&quot;, &quot;मुझे चाय पसंद है&quot;]
+# and replace the prediction seed with:
+#   seed = &quot;मुझे चाय&quot;
+</code></pre></div></section><section id="wordnet"><h2>WordNet Quick Reference</h2><p>Synsets, hypernyms, hyponyms, Wu-Palmer similarity, synonyms and antonyms.</p><div class="codebox"><div class="codehead"><span>wordnet-quick-reference.py</span><button onclick="copyCode('code-wordnet', this)">Copy</button></div><pre><code id="code-wordnet">&quot;&quot;&quot;
+WordNet Quick Reference
+-----------------------
+WordNet is an English lexical database. A synset is a set of
+synonymous words representing a concept. Hypernyms are broader
+categories; hyponyms are narrower categories.
+
+Source: NLP_Final_Exam_Guide_Hindi.pdf (WordNet quick reference)
+Run:  python wordnet-quick-reference.py
+Needs: nltk (with the `wordnet` corpus downloaded)
+&quot;&quot;&quot;
+
+from nltk.corpus import wordnet as wn
+from nltk.stem import WordNetLemmatizer
+
+s = wn.synset(&quot;dog.n.01&quot;)
+print(s.definition())
+print(s.examples())
+print([x.name() for x in s.hypernyms()])
+print([x.name() for x in s.hyponyms()])
+print(s.wup_similarity(wn.synset(&quot;cat.n.01&quot;)))
+
+for syn in wn.synsets(&quot;good&quot;):
+    for lemma in syn.lemmas():
+        print(lemma.name(), [a.name() for a in lemma.antonyms()])
+
+print(WordNetLemmatizer().lemmatize(&quot;running&quot;, pos=&quot;v&quot;))
+
+# Expected: definitions and relations for dog; a Wu-Palmer
+# similarity score; synonyms and antonyms of good; run.
+# SentiWordNet is a separate resource.
+</code></pre></div></section>
+<footer>Source: NLP_Final_Exam_Guide_Hindi.pdf &middot; Repo: DharmarajGupta123/nlp-prac</footer>
+<script>
+function copyCode(id, btn) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = "Copy", 1500);
+  });
+}
+</script>
+</body>
+</html>
