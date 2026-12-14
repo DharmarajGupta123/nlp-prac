@@ -20,6 +20,28 @@ including the Hindi example from the guide where the guide has one.
 Extra: `wordnet-quick-reference.py` — the WordNet reference code
 from the end of the guide.
 
+## Run in Google Colab
+
+No install needed on your own PC — open any notebook below in Colab
+(sign in with your college Gmail, `dharmaraj.g@somaiya.edu`) and run
+the cells top to bottom. Each notebook has a setup cell that installs
+what it needs.
+
+| # | Experiment | Open in Colab |
+|---|------------|---------------|
+| 01 | Text preprocessing | [Open](https://colab.research.google.com/github/DharmarajGupta123/nlp-prac/blob/main/notebooks/experiment-01-text-preprocessing.ipynb) |
+| 02 | N-gram language model | [Open](https://colab.research.google.com/github/DharmarajGupta123/nlp-prac/blob/main/notebooks/experiment-02-ngram-language-model.ipynb) |
+| 03 | POS tagging and NER | [Open](https://colab.research.google.com/github/DharmarajGupta123/nlp-prac/blob/main/notebooks/experiment-03-pos-tagging-ner.ipynb) |
+| 04 | Naive Bayes classification | [Open](https://colab.research.google.com/github/DharmarajGupta123/nlp-prac/blob/main/notebooks/experiment-04-naive-bayes-classification.ipynb) |
+| 05 | Dictionary-based sentiment | [Open](https://colab.research.google.com/github/DharmarajGupta123/nlp-prac/blob/main/notebooks/experiment-05-dictionary-based-sentiment.ipynb) |
+| 06 | Word2Vec embeddings | [Open](https://colab.research.google.com/github/DharmarajGupta123/nlp-prac/blob/main/notebooks/experiment-06-word2vec-embeddings.ipynb) |
+| 07 | Transformer models | [Open](https://colab.research.google.com/github/DharmarajGupta123/nlp-prac/blob/main/notebooks/experiment-07-transformer-models.ipynb) |
+| 08 | LSTM next-word prediction | [Open](https://colab.research.google.com/github/DharmarajGupta123/nlp-prac/blob/main/notebooks/experiment-08-lstm-next-word-prediction.ipynb) |
+
+All 8 codes are also on one page at
+https://dharmarajgupta123.github.io/nlp-prac/ — each experiment there
+has its own "Open in Google Colab" link.
+
 ## Setup
 
 ```bash
